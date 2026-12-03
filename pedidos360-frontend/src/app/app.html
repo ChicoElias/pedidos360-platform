@@ -1,0 +1,33 @@
+<header class="cabecera">
+  <h1>Pedidos360</h1>
+  @if (auth.estaLogueado()) {
+    <div class="usuario">
+      <span>{{ auth.nombre() }} <small>({{ auth.roles().join(', ') }})</small></span>
+      <button type="button" class="btn" (click)="auth.logout()">Cerrar sesión</button>
+    </div>
+  }
+</header>
+
+<div class="contenedor">
+  @if (auth.estaLogueado()) {
+    <nav class="menu">
+      <a routerLink="/dashboard" routerLinkActive="activo">Inicio</a>
+      <a routerLink="/orders" routerLinkActive="activo">Pedidos</a>
+      @if (auth.tieneRol('Admin', 'Operador')) {
+        <a routerLink="/catalog" routerLinkActive="activo">Catálogo</a>
+      }
+      @if (auth.tieneRol('Admin')) {
+        <a routerLink="/reports" routerLinkActive="activo">Reportes</a>
+      }
+      @if (auth.tieneRol('Admin', 'Auditor')) {
+        <a routerLink="/audit" routerLinkActive="activo">Auditoría</a>
+      }
+      @if (auth.tieneRol('Admin')) {
+        <a routerLink="/colas" routerLinkActive="activo">RabbitMQ</a>
+      }
+    </nav>
+  }
+  <main class="contenido">
+    <router-outlet />
+  </main>
+</div>
