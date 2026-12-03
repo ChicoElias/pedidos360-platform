@@ -1,4 +1,4 @@
-name: Deploy Pedidos360
+name: Deploy AWS
 
 # Arquitectura:
 #   EC2-1 (EC2_HOST)        → frontend (Nginx) + ms-bff (único puerto de API) + ms-pedidos + ms-catalog + PostgreSQL
@@ -7,14 +7,11 @@ name: Deploy Pedidos360
 #   Todas en la misma VPC: se hablan por IP privada (MQ_PRIVATE_IP, KAFKA_PRIVATE_IP).
 #
 # Dos jobs:
-#   ci     → en cada push a BlackDev: compila el frontend y prueba/empaqueta todos los microservicios.
-#   deploy → solo cuando se pide: "Run workflow" (si el workflow de main lo permite) o un push cuyo mensaje
-#            de commit incluya [deploy]. Las EC2 no siempre están encendidas: un push normal no toca AWS.
-#            Ejemplo: git commit --allow-empty -m "Deploy [deploy]" && git push
+#   ci     → antes de cada despliegue: compila el frontend y prueba/empaqueta todos los microservicios.
+#   deploy → copia los artefactos a las tres EC2 y levanta los contenedores. Se lanza con "Run workflow".
 
 on:
-  push:
-    branches: [ "BlackDev" ]
+  # Las EC2 no están encendidas de forma permanente: el despliegue se lanza a mano desde Actions.
   workflow_dispatch:
 
 jobs:
