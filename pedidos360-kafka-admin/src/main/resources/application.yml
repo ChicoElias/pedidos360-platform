@@ -10,7 +10,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: https://login.microsoftonline.com/${ENTRA_TENANT_ID:00000000-0000-0000-0000-000000000000}/v2.0
+          issuer-uri: ${JWT_ISSUER_URI:https://login.microsoftonline.com/${ENTRA_TENANT_ID:00000000-0000-0000-0000-000000000000}/v2.0}
           audiences: ${ENTRA_CLIENT_ID:00000000-0000-0000-0000-000000000000}
 
   # ---------------------------------------------------------------- Conexión al clúster (AdminClient)

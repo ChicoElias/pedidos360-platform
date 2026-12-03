@@ -11,7 +11,7 @@ spring:
       resourceserver:
         jwt:
           # Emisor de los tokens: Spring descarga las claves públicas (JWKS) desde este issuer
-          issuer-uri: https://login.microsoftonline.com/${ENTRA_TENANT_ID:00000000-0000-0000-0000-000000000000}/v2.0
+          issuer-uri: ${JWT_ISSUER_URI:https://login.microsoftonline.com/${ENTRA_TENANT_ID:00000000-0000-0000-0000-000000000000}/v2.0}
           # Audience (claim "aud"): Client ID de la app registrada en Entra ID
           audiences: ${ENTRA_CLIENT_ID:00000000-0000-0000-0000-000000000000}
 

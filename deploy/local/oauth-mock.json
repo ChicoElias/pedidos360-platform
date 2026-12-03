@@ -1,0 +1,75 @@
+{
+  "interactiveLogin": false,
+  "tokenCallbacks": [
+    {
+      "issuerId": "entra",
+      "tokenExpiry": 3600,
+      "requestMappings": [
+        {
+          "requestParam": "scope",
+          "match": "admin",
+          "claims": {
+            "sub": "admin@pedidos360.local",
+            "aud": [
+              "pedidos360-api"
+            ],
+            "scp": "OT.Create",
+            "roles": [
+              "Admin"
+            ],
+            "preferred_username": "admin@pedidos360.local",
+            "name": "Admin Demo"
+          }
+        },
+        {
+          "requestParam": "scope",
+          "match": "operador",
+          "claims": {
+            "sub": "operador@pedidos360.local",
+            "aud": [
+              "pedidos360-api"
+            ],
+            "scp": "OT.Create",
+            "roles": [
+              "Operador"
+            ],
+            "preferred_username": "operador@pedidos360.local",
+            "name": "Operador Demo"
+          }
+        },
+        {
+          "requestParam": "scope",
+          "match": "auditor",
+          "claims": {
+            "sub": "auditor@pedidos360.local",
+            "aud": [
+              "pedidos360-api"
+            ],
+            "scp": "OT.Create",
+            "roles": [
+              "Auditor"
+            ],
+            "preferred_username": "auditor@pedidos360.local",
+            "name": "Auditor Demo"
+          }
+        },
+        {
+          "requestParam": "scope",
+          "match": "*",
+          "claims": {
+            "sub": "cliente@pedidos360.local",
+            "aud": [
+              "pedidos360-api"
+            ],
+            "scp": "OT.Create",
+            "roles": [
+              "Cliente"
+            ],
+            "preferred_username": "cliente@pedidos360.local",
+            "name": "Cliente Demo"
+          }
+        }
+      ]
+    }
+  ]
+}

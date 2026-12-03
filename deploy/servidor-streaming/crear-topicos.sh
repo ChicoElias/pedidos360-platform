@@ -12,13 +12,15 @@
 set -e
 
 BOOTSTRAP="${BOOTSTRAP:-localhost:9092}"
+RF="${REPLICATION_FACTOR:-3}"     # 1 en el entorno local de un solo broker
+MIN_ISR="${MIN_INSYNC_REPLICAS:-2}"
 DIA_MS=86400000
 
 # $1 nombre, $2 particiones, $3 configs separadas por coma
 crear_topico() {
   local nombre=$1 particiones=$2 configs=$3
   kafka-topics --bootstrap-server "$BOOTSTRAP" --create --if-not-exists \
-    --topic "$nombre" --partitions "$particiones" --replication-factor 3
+    --topic "$nombre" --partitions "$particiones" --replication-factor "$RF"
   # Se reaplica siempre: si alguien cambió la config a mano, el despliegue la deja como está versionada
   kafka-configs --bootstrap-server "$BOOTSTRAP" --alter --entity-type topics --entity-name "$nombre" \
     --add-config "$configs"
@@ -30,17 +32,17 @@ echo "Creando tópicos en $BOOTSTRAP ..."
 # Flujo canónico de eventos de negocio. Key = id del pedido → todos los eventos de un pedido caen en la misma
 # partición y se leen en orden (CREADO antes que ACEPTADO). 7 días bastan: report guarda los agregados en su BD.
 crear_topico orders.events 3 \
-  "cleanup.policy=delete,retention.ms=$((7 * DIA_MS)),min.insync.replicas=2"
+  "cleanup.policy=delete,retention.ms=$((7 * DIA_MS)),min.insync.replicas=$MIN_ISR"
 
 # Línea de tiempo de auditoría. Key = id del evento: la compactación solo elimina duplicados del MISMO evento
 # (reintentos del productor) y nunca borra historia; "delete" la purga después de 30 días.
 # segment.ms de 1 día para que los segmentos se cierren y la compactación/borrado pueda actuar.
 crear_topico audit.timeline 3 \
-  "cleanup.policy=[compact,delete],retention.ms=$((30 * DIA_MS)),segment.ms=$DIA_MS,min.insync.replicas=2"
+  "cleanup.policy=[compact,delete],retention.ms=$((30 * DIA_MS)),segment.ms=$DIA_MS,min.insync.replicas=$MIN_ISR"
 
 # Dead Letter Topics: uno por consumidor, para saber quién falló y reprocesar sin afectar al resto
 for dlt in orders.events.report.DLT orders.events.audit.DLT audit.timeline.audit.DLT; do
-  crear_topico "$dlt" 3 "cleanup.policy=delete,retention.ms=$((14 * DIA_MS)),min.insync.replicas=2"
+  crear_topico "$dlt" 3 "cleanup.policy=delete,retention.ms=$((14 * DIA_MS)),min.insync.replicas=$MIN_ISR"
 done
 
 echo
