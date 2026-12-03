@@ -11,6 +11,8 @@
 # En local la autenticación usa un emisor OIDC simulado (oauth-mock) en lugar de Microsoft Entra ID.
 # Ver docs/local-development.md para obtener un token de prueba con roles.
 
+name: pedidos360
+
 x-java: &java
   JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true -XX:MaxRAMPercentage=60
   JWT_ISSUER_URI: http://oauth-mock:8080/entra
