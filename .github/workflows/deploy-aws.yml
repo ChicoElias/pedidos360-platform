@@ -106,7 +106,7 @@ jobs:
       # ------------------------------------------------------------------ EC2-3: servidor de streaming (Kafka)
       # Primero de todos: ms-pedidos publica eventos a Kafka apenas arranca.
       - name: Copiar servidor de streaming a la EC2-3
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.KAFKA_EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
@@ -158,7 +158,7 @@ jobs:
       # ------------------------------------------------------------------ EC2-2: servidor de mensajería
       # Antes que la EC2-1, para que RabbitMQ esté arriba cuando arranque ms-pedidos.
       - name: Copiar servidor de mensajería a la EC2-2
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.MQ_EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
@@ -218,7 +218,7 @@ jobs:
             df -h /
 
       - name: Copiar servidor de aplicaciones a la EC2-1
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
