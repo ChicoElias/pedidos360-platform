@@ -19,10 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Descargar código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -33,7 +33,7 @@ jobs:
           npm run build -- --configuration production
 
       - name: Configurar Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -81,7 +81,7 @@ jobs:
       # El job de deploy corre en otra máquina: se le pasan los artefactos ya compilados y probados
       - name: Guardar artefactos
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy]')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: paquetes
           retention-days: 1
@@ -96,17 +96,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Descargar código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Recuperar artefactos del job ci
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: paquetes
 
       # ------------------------------------------------------------------ EC2-3: servidor de streaming (Kafka)
       # Primero de todos: ms-pedidos publica eventos a Kafka apenas arranca.
       - name: Copiar servidor de streaming a la EC2-3
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.KAFKA_EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
@@ -115,7 +115,7 @@ jobs:
           target: "/home/ec2-user"
 
       - name: Desplegar clúster Kafka en la EC2-3
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@v1.2.5
         env:
           KAFKA_PRIVATE_IP: ${{ secrets.KAFKA_PRIVATE_IP }}
           KAFKA_UI_USER: ${{ secrets.KAFKA_UI_USER }}
@@ -158,7 +158,7 @@ jobs:
       # ------------------------------------------------------------------ EC2-2: servidor de mensajería
       # Antes que la EC2-1, para que RabbitMQ esté arriba cuando arranque ms-pedidos.
       - name: Copiar servidor de mensajería a la EC2-2
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.MQ_EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
@@ -167,7 +167,7 @@ jobs:
           target: "/home/ec2-user"
 
       - name: Desplegar clúster RabbitMQ y microservicios en la EC2-2
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@v1.2.5
         env:
           RABBITMQ_USER: ${{ secrets.RABBITMQ_USER }}
           RABBITMQ_PASSWORD: ${{ secrets.RABBITMQ_PASSWORD }}
@@ -205,7 +205,7 @@ jobs:
       # Antes de copiar se libera disco: un /swapfile a medias o restos de builds viejos pueden dejarlo lleno
       # y entonces ni siquiera se puede subir el paquete.
       - name: Liberar espacio en la EC2-1
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
@@ -218,7 +218,7 @@ jobs:
             df -h /
 
       - name: Copiar servidor de aplicaciones a la EC2-1
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
@@ -227,7 +227,7 @@ jobs:
           target: "/home/ec2-user"
 
       - name: Desplegar frontend, BFF, ms-pedidos y ms-catalog en la EC2-1
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@v1.2.5
         env:
           DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
